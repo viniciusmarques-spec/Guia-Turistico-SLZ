@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Pontos Turísticos em São Luís — Guia SLZ{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="small text-muted mb-1">Explorar Maranhão › São Luís › Lugares para ver</div>
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-3">
+    <h1 class="h2 fw-bold mb-0">Pontos turísticos, praias e gastronomia</h1>
+    <span class="small text-muted tabular-nums">{{ pagination.total }} resultados</span>
+  </div>
+
+  <!-- Barra de chips de categorias + Abrir mapa -->
+  <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+    <div class="chips-bar flex-grow-1">
+      <a href="{{ url_for('places.list_places', q=filters.q, ordenar=filters.ordenar) }}" class="chip-pill {% if not filters.categoria %}active{% endif %}">Todas</a>
+      {% for cat in categories %}
+        <a href="{{ url_for('places.list_places', categoria=cat.id, q=filters.q, ordenar=filters.ordenar) }}" class="chip-pill {% if filters.categoria == cat.id %}active{% endif %}">
+          <i class="bi {{ cat.icon or 'bi-geo-alt' }}"></i> {{ cat.name }}
+        </a>
+      {% endfor %}
+    </div>
+    <a href="{{ url_for('main.map_view', categoria=filters.categoria or None) }}" class="btn-map-coral flex-shrink-0">
+      <i class="bi bi-map"></i> Abrir mapa
+    </a>
+  </div>
+
+  <!-- Filtros detalhados -->
+  <form method="get" class="surface-flat p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Palavra-chave</label>
+        <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Nome, praia, restaurante ou endereço">
+      </div>
+      <input type="hidden" name="categoria" value="{{ filters.categoria or '' }}">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Região</label>
+        <select name="regiao" class="form-select form-select-sm">
+          <option value="">Todas as regiões</option>
+          {% for r in regions %}
+            <option value="{{ r }}" {% if filters.regiao == r %}selected{% endif %}>{{ r }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Bairro</label>
+        <select name="bairro" class="form-select form-select-sm">
+          <option value="">Todos</option>
+          {% for b in neighborhoods %}
+            <option value="{{ b }}" {% if filters.bairro == b %}selected{% endif %}>{{ b }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Ordenar</label>
+        <select name="ordenar" class="form-select form-select-sm">
+          <option value="avaliacao" {% if filters.ordenar == 'avaliacao' %}selected{% endif %}>Melhor avaliação</option>
+          <option value="destaque" {% if filters.ordenar == 'destaque' %}selected{% endif %}>Destaques</option>
+          <option value="nome" {% if filters.ordenar == 'nome' %}selected{% endif %}>Nome (A–Z)</option>
+          <option value="recentes" {% if filters.ordenar == 'recentes' %}selected{% endif %}>Mais recentes</option>
+        </select>
+      </div>
+      <div class="col-md-1 d-grid">
+        <button type="submit" class="btn btn-ink btn-sm">Filtrar</button>
+      </div>
+    </div>
+  </form>
+
+  {% if places %}
+    <div class="row g-4">
+      {% for place in places %}
+        <div class="col-12 col-sm-6 col-lg-3">
+          <article class="gyg-card">
+            <div class="gyg-card-media">
+              <a href="{{ url_for('places.detail', place_id=place.id) }}">
+                <img src="{{ place.image_url }}" alt="{{ place.name }}">
+              </a>
+              {% if place.is_featured %}
+                <span class="gyg-badge">Destaque</span>
+              {% endif %}
+              {% if current_user.is_authenticated %}
+                <form method="post" action="{{ url_for('favorites.toggle', place_id=place.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="gyg-fav-btn {% if place.is_favorited_by(current_user) %}is-fav{% endif %}" title="Salvar">
+                    <i class="bi {% if place.is_favorited_by(current_user) %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+            <div class="gyg-card-body">
+              <a href="{{ url_for('places.detail', place_id=place.id) }}" class="gyg-card-title">{{ place.name }}</a>
+              <div class="gyg-meta">{{ place.category.name }} · {{ place.neighborhood }}</div>
+              <div class="gyg-card-footer tabular-nums">
+                <span class="rating-inline">
+                  <i class="bi bi-star-fill"></i>
+                  {% if place.average_rating %}{{ place.average_rating }} <span class="text-muted fw-normal">({{ place.review_count }})</span>{% else %}<span class="text-muted fw-normal">Novo</span>{% endif %}
+                </span>
+                <span class="price-inline">{{ place.entry_fee or 'Gratuito' }}</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if pagination.pages > 1 %}
+      <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+          {% for p_num in pagination.iter_pages() %}
+            {% if p_num %}
+              <li class="page-item {% if p_num == pagination.page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('places.list_places', page=p_num, q=filters.q, categoria=filters.categoria, bairro=filters.bairro, regiao=filters.regiao, ordenar=filters.ordenar) }}">{{ p_num }}</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="surface-flat text-center py-5 text-muted">
+      <i class="bi bi-search display-5"></i>
+      <p class="mt-2 mb-3">Nenhum ponto turístico encontrado com estes filtros.</p>
+      <a href="{{ url_for('places.list_places') }}" class="btn btn-outline-dark btn-sm rounded-pill px-4">Limpar filtros</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

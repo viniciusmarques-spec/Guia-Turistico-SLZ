@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Meu Perfil — Guia SLZ{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card card-slz p-4 text-center">
+        <i class="bi bi-person-circle display-3 text-primary"></i>
+        <h2 class="h4 fw-bold mt-2 mb-1">{{ current_user.name }}</h2>
+        <div class="text-muted small mb-2">{{ current_user.email }}</div>
+        <span class="badge bg-primary-subtle text-primary rounded-pill text-uppercase align-self-center mb-3">{{ current_user.role }}</span>
+        <div class="d-grid gap-2 text-start">
+          <a href="{{ url_for('favorites.list_favorites') }}" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="bi bi-heart text-danger me-2"></i>Meus Favoritos ({{ current_user.favorites.count() }})</a>
+          <a href="{{ url_for('itineraries.list_itineraries') }}" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="bi bi-journal-check me-2"></i>Meus Roteiros ({{ current_user.itineraries.count() }})</a>
+          <a href="{{ url_for('reservations.my_reservations') }}" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="bi bi-ticket-perforated me-2"></i>Minhas Reservas ({{ current_user.reservations.count() }})</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8 d-grid gap-4">
+      <div class="card card-slz p-4">
+        <h5 class="fw-bold mb-3">Dados pessoais</h5>
+        <form method="post">
+          {{ profile_form.hidden_tag() }}
+          <input type="hidden" name="action" value="profile">
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ profile_form.name.label(class="form-label small fw-semibold") }}
+              {{ profile_form.name(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ profile_form.city.label(class="form-label small fw-semibold") }}
+              {{ profile_form.city(class="form-control", placeholder="Ex: Fortaleza - CE") }}
+            </div>
+            <div class="col-12">
+              {{ profile_form.bio.label(class="form-label small fw-semibold") }}
+              {{ profile_form.bio(class="form-control", rows="2") }}
+            </div>
+          </div>
+          {{ profile_form.submit(class="btn btn-slz rounded-pill mt-3 px-4") }}
+        </form>
+      </div>
+
+      <div class="card card-slz p-4" id="preferencias">
+        <h5 class="fw-bold mb-1"><i class="bi bi-stars text-warning me-1"></i>Preferências de Viagem</h5>
+        <p class="small text-muted mb-3">Ajuste seu interesse (1 a 5) para melhorar as recomendações personalizadas.</p>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="preferences">
+          <div class="row g-3">
+            {% for cat in categories %}
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold d-flex justify-content-between">
+                  <span><i class="bi {{ cat.icon }} me-1"></i>{{ cat.name }}</span>
+                  <span class="text-primary">{{ prefs.get(cat.id, 3) }}/5</span>
+                </label>
+                <input type="range" class="form-range" min="1" max="5" name="pref_{{ cat.id }}" value="{{ prefs.get(cat.id, 3) }}">
+              </div>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn btn-terracotta rounded-pill mt-3 px-4">Salvar preferências</button>
+        </form>
+      </div>
+
+      <div class="card card-slz p-4">
+        <h5 class="fw-bold mb-3">Alterar senha</h5>
+        <form method="post">
+          {{ password_form.hidden_tag() }}
+          <input type="hidden" name="action" value="password">
+          <div class="row g-3">
+            <div class="col-md-4">
+              {{ password_form.current_password.label(class="form-label small fw-semibold") }}
+              {{ password_form.current_password(class="form-control") }}
+            </div>
+            <div class="col-md-4">
+              {{ password_form.new_password.label(class="form-label small fw-semibold") }}
+              {{ password_form.new_password(class="form-control") }}
+            </div>
+            <div class="col-md-4">
+              {{ password_form.confirm_password.label(class="form-label small fw-semibold") }}
+              {{ password_form.confirm_password(class="form-control") }}
+            </div>
+          </div>
+          {{ password_form.submit(class="btn btn-outline-primary rounded-pill mt-3 px-4") }}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

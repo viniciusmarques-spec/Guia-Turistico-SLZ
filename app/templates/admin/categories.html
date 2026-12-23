@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Admin — Categorias{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="section-title h2 mb-0">Categorias</h1>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill">← Dashboard</a>
+      <a href="{{ url_for('admin.create_category') }}" class="btn btn-slz btn-sm rounded-pill">+ Nova categoria</a>
+    </div>
+  </div>
+  <div class="card card-slz p-3 table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Ícone</th><th>Nome</th><th>Descrição</th><th>Locais</th><th></th></tr></thead>
+      <tbody>
+        {% for c in categories %}
+          <tr>
+            <td><i class="bi {{ c.icon }} fs-5 text-primary"></i></td>
+            <td class="fw-semibold">{{ c.name }}</td>
+            <td class="small text-muted">{{ c.description }}</td>
+            <td>{{ c.places.count() }}</td>
+            <td class="text-end">
+              <a href="{{ url_for('admin.edit_category', category_id=c.id) }}" class="btn btn-outline-primary btn-sm">Editar</a>
+              <form method="post" action="{{ url_for('admin.delete_category', category_id=c.id) }}" class="d-inline" onsubmit="return confirm('Excluir categoria?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline-danger btn-sm">Excluir</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Pagamento da Reserva — Guia SLZ{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:600px;">
+  <div class="card card-slz p-4 p-md-5">
+    <span class="badge bg-warning-subtle text-dark align-self-start rounded-pill mb-2">Ambiente de Testes / Sandbox</span>
+    <h1 class="h3 fw-bold mb-3">Finalizar pagamento</h1>
+    <div class="bg-light rounded-3 p-3 mb-4">
+      <div class="fw-bold">{{ reservation.service.title }}</div>
+      <div class="small text-muted">{{ reservation.reservation_date.strftime('%d/%m/%Y') }} • {{ reservation.participants }} pessoa(s)</div>
+      <div class="fs-4 fw-bold text-primary mt-2">{{ reservation.total_price_label }}</div>
+    </div>
+
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="form-label fw-semibold mb-2">Escolha a forma de pagamento</label>
+      <div class="d-grid gap-2 mb-4">
+        <label class="border rounded-3 p-3 d-flex align-items-center gap-2" style="cursor:pointer;">
+          <input type="radio" name="payment_method" value="pix" checked>
+          <span><strong>PIX instantâneo</strong> <span class="small text-muted">(simulado)</span></span>
+        </label>
+        <label class="border rounded-3 p-3 d-flex align-items-center gap-2" style="cursor:pointer;">
+          <input type="radio" name="payment_method" value="card">
+          <span><strong>Cartão de crédito</strong> <span class="small text-muted">(simulado)</span></span>
+        </label>
+        <label class="border rounded-3 p-3 d-flex align-items-center gap-2" style="cursor:pointer;">
+          <input type="radio" name="payment_method" value="stripe_test">
+          <span><strong>Stripe (modo teste)</strong> <span class="small text-muted">(usa STRIPE_SECRET_KEY se configurada)</span></span>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-terracotta btn-lg w-100 rounded-pill">
+        <i class="bi bi-lock-fill me-1"></i>Confirmar pagamento
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

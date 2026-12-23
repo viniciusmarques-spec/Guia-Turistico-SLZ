@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block title %}{{ place.name }} — Guia SLZ{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+{% block content %}
+<div class="bg-white border-bottom">
+  <div class="container py-4">
+    <!-- Breadcrumb + Ações topo (Civitatis feel) -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small mb-0">
+          <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}" class="text-decoration-none">São Luís</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('places.list_places', categoria=place.category_id) }}" class="text-decoration-none">{{ place.category.name }}</a></li>
+          <li class="breadcrumb-item active">{{ place.name }}</li>
+        </ol>
+      </nav>
+      {% if current_user.is_authenticated %}
+        <form method="post" action="{{ url_for('favorites.toggle', place_id=place.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-light btn-sm rounded-pill border px-3">
+            <i class="bi {% if is_favorited %}bi-heart-fill text-danger{% else %}bi-heart{% endif %} me-1"></i>
+            {% if is_favorited %}Salvo nos favoritos{% else %}Adicionar aos favoritos{% endif %}
+          </button>
+        </form>
+      {% endif %}
+    </div>
+
+    <h1 class="h2 fw-bold mb-2">{{ place.name }}</h1>
+    <div class="d-flex flex-wrap align-items-center gap-3 small mb-3 tabular-nums">
+      <span class="rating-inline">
+        <i class="bi bi-star-fill"></i>
+        {% if place.average_rating %}{{ place.average_rating }} · {{ place.review_count }} avaliações{% else %}Sem avaliações ainda{% endif %}
+      </span>
+      <span class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ place.address }} — {{ place.neighborhood }}</span>
+      <span class="text-muted"><i class="bi bi-clock me-1"></i>{{ place.opening_hours }}</span>
+    </div>
+
+    <!-- Galeria Bento (3 blocos) -->
+    <div class="bento-gallery mb-3">
+      <div class="bento-main">
+        <img src="{{ place.image_url }}" alt="{{ place.name }}">
+      </div>
+      <div class="bento-side p-3 d-flex flex-column justify-content-between">
+        <div class="small text-muted">Região</div>
+        <div>
+          <div class="fw-bold">{{ place.region }}</div>
+          <div class="small text-muted">{{ place.neighborhood }}</div>
+        </div>
+        <a href="{{ url_for('places.list_places', regiao=place.region) }}" class="small fw-semibold text-decoration-none">Explorar região →</a>
+      </div>
+      <div class="bento-side p-3 d-flex flex-column justify-content-between">
+        <div class="small text-muted">Entrada</div>
+        <div class="fw-bold fs-5">{{ place.entry_fee or 'Gratuito' }}</div>
+        <div class="small text-muted">{{ place.accessibility or 'Consulte condições de acesso no local' }}</div>
+      </div>
+    </div>
+
+    <!-- Navegação por âncoras -->
+    <div class="anchor-nav">
+      <a href="#sobre" class="active">Descrição</a>
+      <a href="#detalhes">Detalhes</a>
+      <a href="#localizacao">Localização</a>
+      <a href="#avaliacoes">Opiniões ({{ place.review_count }})</a>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-8 d-grid gap-4">
+      <section id="sobre" class="surface-flat p-4">
+        <h2 class="h5 fw-bold mb-3">Sobre este lugar</h2>
+        <p class="mb-0 lh-lg">{{ place.description }}</p>
+      </section>
+
+      <section id="detalhes" class="surface-flat p-4">
+        <h2 class="h5 fw-bold mb-3">Informações úteis</h2>
+        <div class="row g-3 small">
+          <div class="col-sm-6"><strong>Endereço:</strong><br><span class="text-muted">{{ place.address }}</span></div>
+          <div class="col-sm-6"><strong>Horário:</strong><br><span class="text-muted">{{ place.opening_hours }}</span></div>
+          <div class="col-sm-6"><strong>Entrada:</strong><br><span class="text-muted">{{ place.entry_fee or 'Gratuito' }}</span></div>
+          <div class="col-sm-6"><strong>Acessibilidade:</strong><br><span class="text-muted">{{ place.accessibility or 'Não informado' }}</span></div>
+          {% if place.phone %}<div class="col-sm-6"><strong>Telefone:</strong><br><span class="text-muted">{{ place.phone }}</span></div>{% endif %}
+          {% if place.instagram %}<div class="col-sm-6"><strong>Instagram:</strong><br><span class="text-muted">{{ place.instagram }}</span></div>{% endif %}
+          {% if place.website %}<div class="col-sm-6"><strong>Site oficial:</strong><br><a href="{{ place.website }}" target="_blank" rel="noopener">{{ place.website }}</a></div>{% endif %}
+          <div class="col-sm-6"><strong>Visualizações:</strong><br><span class="text-muted tabular-nums">{{ place.view_count }} visitas na página</span></div>
+        </div>
+      </section>
+
+      {% if nearby %}
+      <section class="surface-flat p-4">
+        <h2 class="h5 fw-bold mb-3">Perto daqui</h2>
+        <div class="row g-2">
+          {% for dist, np in nearby %}
+            <div class="col-sm-6">
+              <a href="{{ url_for('places.detail', place_id=np.id) }}" class="d-flex justify-content-between align-items-center p-2 border rounded-3 text-decoration-none text-dark">
+                <div>
+                  <div class="fw-semibold small">{{ np.name }}</div>
+                  <div class="text-muted" style="font-size:0.78rem;">{{ np.category.name }}</div>
+                </div>
+                <span class="small text-muted tabular-nums">{{ dist }} km</span>
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      <section id="avaliacoes" class="surface-flat p-4">
+        <h2 class="h5 fw-bold mb-3">Opiniões dos visitantes ({{ place.review_count }})</h2>
+        {% if current_user.is_authenticated %}
+          <form method="post" action="{{ url_for('reviews.create_review', place_id=place.id) }}" class="p-3 rounded-3 border bg-light mb-4">
+            {{ review_form.hidden_tag() }}
+            <div class="row g-2 mb-2">
+              <div class="col-sm-4">
+                {{ review_form.rating.label(class="form-label small fw-semibold") }}
+                {{ review_form.rating(class="form-select form-select-sm") }}
+              </div>
+              <div class="col-sm-8">
+                {{ review_form.comment.label(class="form-label small fw-semibold") }}
+                {{ review_form.comment(class="form-control form-control-sm", rows="2", placeholder="Conte o que achou da visita...") }}
+              </div>
+            </div>
+            {{ review_form.submit(class="btn btn-coral btn-sm rounded-pill px-3") }}
+          </form>
+        {% else %}
+          <p class="small text-muted mb-4">
+            <a href="{{ url_for('auth.login') }}">Faça login</a> para avaliar este ponto turístico.
+          </p>
+        {% endif %}
+
+        {% if reviews %}
+          <div class="d-grid gap-3">
+            {% for r in reviews %}
+              <div class="border-bottom pb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong class="small">{{ r.user.name }}</strong>
+                    <span class="ms-2" style="color:var(--slz-coral);">
+                      {% for _ in range(r.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+                    </span>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="text-muted tabular-nums" style="font-size:0.75rem;">{{ r.created_at.strftime('%d/%m/%Y') }}</span>
+                    {% if current_user.is_authenticated and (current_user.id == r.user_id or current_user.is_admin) %}
+                      <form method="post" action="{{ url_for('reviews.delete_review', review_id=r.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-link btn-sm text-danger p-0" title="Excluir"><i class="bi bi-trash"></i></button>
+                      </form>
+                    {% elif current_user.is_authenticated %}
+                      <form method="post" action="{{ url_for('reviews.report_review', review_id=r.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-link btn-sm text-muted p-0" title="Denunciar"><i class="bi bi-flag"></i></button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </div>
+                <p class="small mb-0 mt-1">{{ r.comment }}</p>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">Ainda não há avaliações. Seja o primeiro a opinar!</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <!-- Coluna lateral fixa (Action Rail) -->
+    <div class="col-lg-4 d-grid gap-3 align-content-start">
+      {% if place.latitude and place.longitude %}
+        <div id="localizacao" class="booking-rail">
+          <h3 class="h6 fw-bold mb-2">Localização no mapa</h3>
+          <div id="mini-map" class="mb-2"></div>
+          <a href="{{ url_for('main.map_view', categoria=place.category_id) }}" class="small fw-semibold text-decoration-none">Abrir mapa completo →</a>
+        </div>
+      {% endif %}
+
+      <div class="booking-rail">
+        <h3 class="h6 fw-bold mb-2">Incluir no seu roteiro</h3>
+        {% if current_user.is_authenticated and user_itineraries %}
+          <form method="post" id="add-to-itinerary-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="place_id" value="{{ place.id }}">
+            <select class="form-select form-select-sm mb-2" id="itinerary-select" required>
+              {% for it in user_itineraries %}
+                <option value="{{ url_for('itineraries.add_place', itinerary_id=it.id) }}">{{ it.title }}</option>
+              {% endfor %}
+            </select>
+            <input type="number" name="estimated_duration" value="60" min="15" max="480" class="form-control form-control-sm mb-2" placeholder="Tempo de visita (min)">
+            <button type="submit" class="btn btn-coral w-100 rounded-pill">Adicionar ao roteiro</button>
+          </form>
+        {% elif current_user.is_authenticated %}
+          <p class="small text-muted mb-2">Você ainda não criou um roteiro.</p>
+          <a href="{{ url_for('itineraries.create') }}" class="btn btn-ink btn-sm w-100 rounded-pill">Criar primeiro roteiro</a>
+        {% else %}
+          <p class="small text-muted mb-2">Entre para salvar este local em roteiros personalizados.</p>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-ink btn-sm w-100 rounded-pill">Entrar na conta</a>
+        {% endif %}
+      </div>
+
+      {% if current_user.is_authenticated %}
+        <div class="booking-rail py-3">
+          <details>
+            <summary class="small fw-semibold text-muted" style="cursor:pointer;"><i class="bi bi-flag me-1"></i>Informar dado desatualizado</summary>
+            <form method="post" action="{{ url_for('places.report_place', place_id=place.id) }}" class="mt-2">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <textarea name="reason" rows="2" class="form-control form-control-sm mb-2" placeholder="Ex: horário ou telefone mudou..." required></textarea>
+              <button class="btn btn-outline-dark btn-sm rounded-pill">Enviar aviso</button>
+            </form>
+          </details>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const itinForm = document.getElementById('add-to-itinerary-form');
+  const itinSelect = document.getElementById('itinerary-select');
+  if (itinForm && itinSelect) {
+    itinForm.addEventListener('submit', () => { itinForm.action = itinSelect.value; });
+  }
+  {% if place.latitude and place.longitude %}
+    const miniMap = L.map('mini-map').setView([{{ place.latitude }}, {{ place.longitude }}], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OSM' }).addTo(miniMap);
+    L.marker([{{ place.latitude }}, {{ place.longitude }}]).addTo(miniMap).bindPopup({{ place.name|tojson }}).openPopup();
+  {% endif %}
+</script>
+{% endblock %}

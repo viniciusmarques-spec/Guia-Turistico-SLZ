@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Admin — Moderação e Denúncias{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="section-title h2 mb-0">Moderação e Denúncias</h1>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill">← Dashboard</a>
+  </div>
+  <div class="card card-slz p-4 mb-4">
+    <h5 class="fw-bold mb-3">Denúncias recebidas</h5>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Usuário</th><th>Alvo</th><th>Motivo</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for rep in reports %}
+            <tr>
+              <td class="small">{{ rep.user.name }}</td>
+              <td class="small">{{ rep.place.name if rep.place else '-' }} {% if rep.review_id %}(Aval. #{{ rep.review_id }}){% endif %}</td>
+              <td class="small">{{ rep.reason }}</td>
+              <td><span class="badge bg-{% if rep.status == 'open' %}warning text-dark{% elif rep.status == 'resolved' %}success{% else %}secondary{% endif %}">{{ rep.status }}</span></td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('admin.set_report_status', report_id=rep.id, status='resolved') }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-outline-success btn-sm">Resolver</button>
+                </form>
+                <form method="post" action="{{ url_for('admin.set_report_status', report_id=rep.id, status='dismissed') }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-outline-secondary btn-sm">Descartar</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-3">Nenhuma denúncia aberta.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card card-slz p-4">
+    <h5 class="fw-bold mb-3">Avaliações recentes</h5>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Local</th><th>Autor</th><th>Nota</th><th>Comentário</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for r in reviews %}
+            <tr>
+              <td class="small fw-semibold">{{ r.place.name }}</td>
+              <td class="small">{{ r.user.name }}</td>
+              <td>{{ r.rating }}★</td>
+              <td class="small">{{ r.comment[:80] }}</td>
+              <td><span class="badge bg-{% if r.status == 'approved' %}success{% elif r.status == 'rejected' %}danger{% else %}warning text-dark{% endif %}">{{ r.status }}</span></td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('admin.set_review_status', review_id=r.id, status='approved') }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-outline-success btn-sm">Aprovar</button>
+                </form>
+                <form method="post" action="{{ url_for('admin.set_review_status', review_id=r.id, status='rejected') }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-outline-danger btn-sm">Rejeitar</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

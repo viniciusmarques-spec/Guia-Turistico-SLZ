@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Seja um Parceiro — Guia SLZ{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:720px;">
+  <h1 class="section-title mb-2">Cadastro de Parceiro</h1>
+  <p class="text-muted mb-4">Conecte seu restaurante, hotel, agência ou passeio aos visitantes de São Luís.</p>
+
+  {% if partner %}
+    <div class="alert alert-{% if partner.status == 'approved' %}success{% elif partner.status == 'rejected' %}danger{% else %}warning{% endif %} rounded-3">
+      <strong>Status do cadastro:</strong> {{ partner.status|upper }}
+      {% if partner.status == 'approved' %}
+        — <a href="{{ url_for('partners.dashboard') }}" class="alert-link">Acessar Painel do Parceiro →</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="card card-slz p-4">
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <div class="row g-3">
+        <div class="col-md-7">
+          {{ form.business_name.label(class="form-label fw-semibold") }}
+          {{ form.business_name(class="form-control") }}
+        </div>
+        <div class="col-md-5">
+          {{ form.business_type.label(class="form-label fw-semibold") }}
+          {{ form.business_type(class="form-select") }}
+        </div>
+        <div class="col-md-4">
+          {{ form.document_number.label(class="form-label fw-semibold") }}
+          {{ form.document_number(class="form-control") }}
+        </div>
+        <div class="col-md-4">
+          {{ form.phone.label(class="form-label fw-semibold") }}
+          {{ form.phone(class="form-control") }}
+        </div>
+        <div class="col-md-4">
+          {{ form.email.label(class="form-label fw-semibold") }}
+          {{ form.email(class="form-control") }}
+        </div>
+        <div class="col-12">
+          {{ form.website.label(class="form-label fw-semibold") }}
+          {{ form.website(class="form-control") }}
+        </div>
+        <div class="col-12">
+          {{ form.description.label(class="form-label fw-semibold") }}
+          {{ form.description(class="form-control", rows="4") }}
+        </div>
+      </div>
+      {{ form.submit(class="btn btn-slz rounded-pill mt-4 px-4") }}
+    </form>
+  </div>
+</div>
+{% endblock %}

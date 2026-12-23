@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Admin — Pontos Turísticos{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="section-title h2 mb-0">Pontos Turísticos</h1>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill">← Dashboard</a>
+      <a href="{{ url_for('admin.create_place') }}" class="btn btn-slz btn-sm rounded-pill">+ Novo local</a>
+    </div>
+  </div>
+  <div class="card card-slz p-3 table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Local</th><th>Categoria</th><th>Bairro</th><th>Nota</th><th>Destaque</th><th></th></tr></thead>
+      <tbody>
+        {% for p in places %}
+          <tr>
+            <td class="fw-semibold">
+              <img src="{{ p.image_url }}" class="rounded me-2" style="width:44px;height:32px;object-fit:cover;">
+              {{ p.name }}
+            </td>
+            <td>{{ p.category.name }}</td>
+            <td class="small">{{ p.neighborhood }}</td>
+            <td>{{ p.average_rating or '-' }}</td>
+            <td>{% if p.is_featured %}<span class="badge bg-warning text-dark">Sim</span>{% else %}-{% endif %}</td>
+            <td class="text-end">
+              <a href="{{ url_for('admin.edit_place', place_id=p.id) }}" class="btn btn-outline-primary btn-sm">Editar</a>
+              <form method="post" action="{{ url_for('admin.delete_place', place_id=p.id) }}" class="d-inline" onsubmit="return confirm('Excluir local?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline-danger btn-sm">Excluir</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

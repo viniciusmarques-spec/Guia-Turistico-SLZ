@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Admin — Novo Evento{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:720px;">
+  <div class="card card-slz p-4">
+    <h1 class="h4 fw-bold mb-3">Cadastrar evento cultural</h1>
+    <form method="post" enctype="multipart/form-data">
+      {{ form.hidden_tag() }}
+      <div class="row g-3">
+        <div class="col-md-8">{{ form.title.label(class="form-label fw-semibold") }}{{ form.title(class="form-control") }}</div>
+        <div class="col-md-4">{{ form.category_id.label(class="form-label fw-semibold") }}{{ form.category_id(class="form-select") }}</div>
+        <div class="col-12">{{ form.description.label(class="form-label fw-semibold") }}{{ form.description(class="form-control", rows="3") }}</div>
+        <div class="col-md-8">{{ form.location.label(class="form-label fw-semibold") }}{{ form.location(class="form-control") }}</div>
+        <div class="col-md-4">{{ form.neighborhood.label(class="form-label fw-semibold") }}{{ form.neighborhood(class="form-control") }}</div>
+        <div class="col-md-6">{{ form.start_date.label(class="form-label fw-semibold") }}{{ form.start_date(class="form-control") }}</div>
+        <div class="col-md-6">{{ form.end_date.label(class="form-label fw-semibold") }}{{ form.end_date(class="form-control") }}</div>
+        <div class="col-md-4 d-flex align-items-end"><div class="form-check mb-2">{{ form.is_free(class="form-check-input") }}{{ form.is_free.label(class="form-check-label") }}</div></div>
+        <div class="col-md-4">{{ form.price.label(class="form-label fw-semibold") }}{{ form.price(class="form-control") }}</div>
+        <div class="col-md-4">{{ form.image.label(class="form-label fw-semibold") }}{{ form.image(class="form-control") }}</div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        {{ form.submit(class="btn btn-slz rounded-pill px-4") }}
+        <a href="{{ url_for('admin.events') }}" class="btn btn-outline-secondary rounded-pill">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

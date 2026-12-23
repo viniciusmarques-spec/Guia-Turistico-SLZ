@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}{{ itinerary.title }} — Guia SLZ{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h1 class="section-title mb-1">{{ itinerary.title }}</h1>
+      <p class="text-muted mb-1">{{ itinerary.description }}</p>
+      <div class="small text-secondary">
+        <i class="bi bi-clock me-1"></i>Duração total: <strong>{{ itinerary.total_duration_label }}</strong>
+        {% if itinerary.start_date %} • <i class="bi bi-calendar me-1"></i>{{ itinerary.start_date.strftime('%d/%m/%Y') }}{% endif %}
+      </div>
+    </div>
+    {% if is_owner %}
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('itineraries.edit', itinerary_id=itinerary.id) }}" class="btn btn-outline-primary btn-sm rounded-pill">Editar</a>
+        <form method="post" action="{{ url_for('itineraries.delete', itinerary_id=itinerary.id) }}" onsubmit="return confirm('Excluir este roteiro?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger btn-sm rounded-pill">Excluir</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      {% if itinerary.items %}
+        <div class="d-grid gap-3">
+          {% for item in itinerary.items %}
+            <div class="card card-slz p-3">
+              <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width:40px;height:40px;flex-shrink:0;">
+                  {{ item.visit_order }}
+                </div>
+                <img src="{{ item.place.image_url }}" class="rounded-3 object-fit-cover" style="width:84px;height:64px;" alt="{{ item.place.name }}">
+                <div class="flex-grow-1">
+                  <h6 class="fw-bold mb-0"><a href="{{ url_for('places.detail', place_id=item.place_id) }}" class="text-decoration-none text-dark">{{ item.place.name }}</a></h6>
+                  <div class="small text-muted">{{ item.place.neighborhood }} • ~{{ item.estimated_duration }} min</div>
+                  {% if item.notes %}<div class="small text-secondary">{{ item.notes }}</div>{% endif %}
+                </div>
+                {% if is_owner %}
+                  <div class="d-flex flex-column gap-1">
+                    <form method="post" action="{{ url_for('itineraries.move_place', itinerary_id=itinerary.id, item_id=item.id, direction='up') }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-light btn-sm py-0 px-2" title="Subir"><i class="bi bi-arrow-up"></i></button>
+                    </form>
+                    <form method="post" action="{{ url_for('itineraries.move_place', itinerary_id=itinerary.id, item_id=item.id, direction='down') }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-light btn-sm py-0 px-2" title="Descer"><i class="bi bi-arrow-down"></i></button>
+                    </form>
+                    <form method="post" action="{{ url_for('itineraries.remove_place', itinerary_id=itinerary.id, item_id=item.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-outline-danger btn-sm py-0 px-2" title="Remover"><i class="bi bi-x"></i></button>
+                    </form>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="card card-slz p-5 text-center text-muted">
+          Adicione pontos turísticos ao lado para montar sua rota.
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-5 d-grid gap-4 align-content-start">
+      {% if is_owner %}
+        <div class="card card-slz p-4">
+          <h6 class="fw-bold mb-3">Adicionar parada ao roteiro</h6>
+          <form method="post" action="{{ url_for('itineraries.add_place', itinerary_id=itinerary.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Ponto turístico</label>
+              <select name="place_id" class="form-select" required>
+                {% for p in available_places %}
+                  <option value="{{ p.id }}">{{ p.name }} ({{ p.neighborhood }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Duração estimada (minutos)</label>
+              <input type="number" name="estimated_duration" value="60" min="15" max="720" class="form-control">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Nota (opcional)</label>
+              <input type="text" name="notes" class="form-control" placeholder="Ex: Visitar antes do almoço">
+            </div>
+            <button type="submit" class="btn btn-terracotta w-100 rounded-pill">Adicionar parada</button>
+          </form>
+        </div>
+      {% endif %}
+
+      {% if map_points %}
+        <div class="card card-slz p-3">
+          <h6 class="fw-bold mb-2">Rota no mapa</h6>
+          <div id="itinerary-map"></div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+{% if map_points %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const pts = {{ map_points|tojson }};
+  const imap = L.map('itinerary-map').setView([pts[0].lat, pts[0].lng], 13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OSM' }).addTo(imap);
+  const latlngs = pts.map(p => [p.lat, p.lng]);
+  pts.forEach(p => {
+    L.marker([p.lat, p.lng]).addTo(imap).bindPopup(`<strong>${p.order}. ${p.name}</strong><br>${p.duration} min`);
+  });
+  if (latlngs.length > 1) {
+    L.polyline(latlngs, { color: '#c85a32', weight: 4, dashArray: '6,6' }).addTo(imap);
+  }
+  imap.fitBounds(latlngs, { padding: [30, 30] });
+</script>
+{% endif %}
+{% endblock %}

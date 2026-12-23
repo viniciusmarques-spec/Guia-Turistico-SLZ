@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <!-- Cabeçalho direto de descoberta (sem hero gigante com gradiente) -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-3">
+    <div>
+      <div class="small text-muted mb-1">Brasil › Maranhão › São Luís</div>
+      <h1 class="h2 fw-bold mb-0">O que fazer e visitar em São Luís</h1>
+    </div>
+    <div class="small text-muted tabular-nums">
+      {{ stats.places }} pontos turísticos · {{ stats.services }} passeios · {{ stats.events }} eventos
+    </div>
+  </div>
+
+  <!-- Barra de chips + botão Abrir mapa (estilo GetYourGuide) -->
+  <div class="d-flex align-items-center justify-content-between gap-2 mb-4">
+    <div class="chips-bar flex-grow-1">
+      <a href="{{ url_for('places.list_places') }}" class="chip-pill active">
+        <i class="bi bi-sliders2"></i> Todos os lugares
+      </a>
+      {% for cat in categories %}
+        <a href="{{ url_for('places.list_places', categoria=cat.id) }}" class="chip-pill">
+          <i class="bi {{ cat.icon or 'bi-geo-alt' }}"></i> {{ cat.name }}
+        </a>
+      {% endfor %}
+    </div>
+    <a href="{{ url_for('main.map_view') }}" class="btn-map-coral flex-shrink-0">
+      <i class="bi bi-map"></i> Abrir mapa
+    </a>
+  </div>
+
+  <!-- Grade principal de pontos turísticos (4 colunas, foto-primeiro, borda fina) -->
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-baseline mb-3">
+      <h2 class="h4 fw-bold mb-0">Atrações imperdíveis na Ilha do Amor</h2>
+      <a href="{{ url_for('places.list_places') }}" class="small fw-semibold text-decoration-none">Ver todos ({{ stats.places }}) →</a>
+    </div>
+    <div class="row g-4">
+      {% for place in featured_places %}
+        <div class="col-12 col-sm-6 col-lg-3">
+          <article class="gyg-card">
+            <div class="gyg-card-media">
+              <a href="{{ url_for('places.detail', place_id=place.id) }}">
+                <img src="{{ place.image_url }}" alt="{{ place.name }}">
+              </a>
+              {% if place.is_featured %}
+                <span class="gyg-badge">Destaque</span>
+              {% endif %}
+              {% if current_user.is_authenticated %}
+                <form method="post" action="{{ url_for('favorites.toggle', place_id=place.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="gyg-fav-btn {% if place.is_favorited_by(current_user) %}is-fav{% endif %}" title="Salvar nos favoritos">
+                    <i class="bi {% if place.is_favorited_by(current_user) %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                  </button>
+                </form>
+              {% else %}
+                <a href="{{ url_for('auth.login') }}" class="gyg-fav-btn" title="Entrar para salvar">
+                  <i class="bi bi-heart"></i>
+                </a>
+              {% endif %}
+            </div>
+            <div class="gyg-card-body">
+              <a href="{{ url_for('places.detail', place_id=place.id) }}" class="gyg-card-title">{{ place.name }}</a>
+              <div class="gyg-meta">{{ place.category.name }} · {{ place.neighborhood }}</div>
+              <div class="gyg-card-footer tabular-nums">
+                <span class="rating-inline">
+                  <i class="bi bi-star-fill"></i>
+                  {% if place.average_rating %}{{ place.average_rating }} <span class="text-muted fw-normal">({{ place.review_count }})</span>{% else %}<span class="text-muted fw-normal">Novo</span>{% endif %}
+                </span>
+                <span class="price-inline">{{ place.entry_fee or 'Gratuito' }}</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Passeios e Experiências Reserváveis (V5) -->
+  {% if featured_services %}
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-baseline mb-3">
+      <div>
+        <h2 class="h4 fw-bold mb-0">Passeios e experiências com guia local</h2>
+        <p class="small text-muted mb-0">Reserve city tours, passeios de barco em Raposa e rotas gastronômicas.</p>
+      </div>
+      <a href="{{ url_for('partners.marketplace') }}" class="small fw-semibold text-decoration-none">Explorar passeios →</a>
+    </div>
+    <div class="row g-3">
+      {% for srv in featured_services %}
+        <div class="col-12 col-md-4">
+          <article class="gyg-card">
+            <div class="gyg-card-media">
+              <a href="{{ url_for('partners.service_detail', service_id=srv.id) }}">
+                <img src="{{ srv.image_url }}" alt="{{ srv.title }}">
+              </a>
+              <span class="gyg-badge">{{ srv.service_type }}</span>
+            </div>
+            <div class="gyg-card-body">
+              <a href="{{ url_for('partners.service_detail', service_id=srv.id) }}" class="gyg-card-title">{{ srv.title }}</a>
+              <div class="gyg-meta">Português · {{ srv.duration }} · {{ srv.partner.business_name }}</div>
+              <div class="gyg-card-footer tabular-nums">
+                <span class="rating-inline">
+                  <i class="bi bi-star-fill"></i>
+                  {% if srv.average_rating %}{{ srv.average_rating }}{% else %}Novo{% endif %}
+                </span>
+                <span class="price-inline">A partir de {{ srv.price_label }}</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Ritmo variado: Lista editorial de Eventos Culturais + Recomendações -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-7">
+      <div class="d-flex justify-content-between align-items-baseline mb-3">
+        <h2 class="h4 fw-bold mb-0">Agenda cultural em São Luís</h2>
+        <a href="{{ url_for('events.list_events') }}" class="small fw-semibold text-decoration-none">Ver todos →</a>
+      </div>
+      <div class="d-grid gap-2">
+        {% for ev in upcoming_events %}
+          <a href="{{ url_for('events.detail', event_id=ev.id) }}" class="event-row">
+            <div class="d-flex align-items-center gap-3">
+              <div class="event-date-box tabular-nums">
+                <div class="fw-bold fs-5 lh-1">{{ ev.start_date.strftime('%d') }}</div>
+                <div class="small text-muted">{{ ev.start_date.strftime('%b') }}</div>
+              </div>
+              <div>
+                <div class="fw-bold">{{ ev.title }}</div>
+                <div class="small text-muted">{{ ev.location }} · {{ ev.start_date.strftime('%H:%M') }}</div>
+              </div>
+            </div>
+            <span class="badge rounded-pill border text-dark bg-light fw-semibold flex-shrink-0">{{ ev.price_label }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="d-flex justify-content-between align-items-baseline mb-3">
+        <h2 class="h4 fw-bold mb-0">
+          {% if current_user.is_authenticated %}Sugestões para seu perfil{% else %}Bem avaliados pelos viajantes{% endif %}
+        </h2>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('auth.profile') }}#preferencias" class="small fw-semibold text-decoration-none">Ajustar →</a>
+        {% endif %}
+      </div>
+      <div class="surface-flat p-2">
+        {% for place in recommended %}
+          <a href="{{ url_for('places.detail', place_id=place.id) }}" class="d-flex align-items-center gap-3 p-2 text-decoration-none text-dark rounded-3">
+            <img src="{{ place.image_url }}" alt="{{ place.name }}" style="width:72px;height:52px;object-fit:cover;border-radius:8px;flex-shrink:0;">
+            <div class="flex-grow-1 min-w-0">
+              <div class="fw-semibold small text-truncate">{{ place.name }}</div>
+              <div class="text-muted" style="font-size:0.78rem;">{{ place.category.name }} · {{ place.neighborhood }}</div>
+            </div>
+            <span class="rating-inline small tabular-nums"><i class="bi bi-star-fill"></i>{{ place.average_rating or 'Novo' }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Faixa utilitária de planejamento -->
+  <section class="surface-flat p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div>
+      <h3 class="h5 fw-bold mb-1">Planejando seu roteiro pela Ilha?</h3>
+      <p class="small text-muted mb-0">Monte uma rota personalizada pelo Centro Histórico e praias ou tire dúvidas com o Assistente de Viagem.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+      <a href="{{ url_for('itineraries.create') }}" class="btn btn-ink rounded-pill px-4">Criar roteiro</a>
+      <a href="{{ url_for('main.assistant') }}" class="btn btn-outline-dark rounded-pill px-4">Abrir assistente</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

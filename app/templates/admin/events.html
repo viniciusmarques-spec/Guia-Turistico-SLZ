@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Admin — Eventos{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="section-title h2 mb-0">Eventos Culturais</h1>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill">← Dashboard</a>
+      <a href="{{ url_for('admin.create_event') }}" class="btn btn-slz btn-sm rounded-pill">+ Novo evento</a>
+    </div>
+  </div>
+  <div class="card card-slz p-3 table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Evento</th><th>Data</th><th>Local</th><th>Entrada</th><th></th></tr></thead>
+      <tbody>
+        {% for ev in events %}
+          <tr>
+            <td class="fw-semibold">{{ ev.title }}</td>
+            <td class="small">{{ ev.start_date.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td class="small">{{ ev.location }}</td>
+            <td>{{ ev.price_label }}</td>
+            <td class="text-end">
+              <form method="post" action="{{ url_for('admin.delete_event', event_id=ev.id) }}" onsubmit="return confirm('Excluir evento?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline-danger btn-sm">Excluir</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

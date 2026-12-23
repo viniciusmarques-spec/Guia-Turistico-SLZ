@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Mapa Interativo — Guia SLZ{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h1 class="section-title h2 mb-1"><i class="bi bi-map me-2 text-primary"></i>Mapa Interativo de São Luís</h1>
+      <p class="text-muted mb-0">Visualize atrações, filtre por categoria e abra detalhes diretamente pelos marcadores.</p>
+    </div>
+    <form method="get" class="d-flex gap-2">
+      <select name="categoria" class="form-select rounded-pill" onchange="this.form.submit()">
+        <option value="">Todas as categorias</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div id="slz-map" class="shadow-sm"></div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card card-slz p-3" style="max-height:540px; overflow-y:auto;">
+        <h6 class="fw-bold mb-3">Pontos no mapa ({{ places|length }})</h6>
+        <div class="d-grid gap-2">
+          {% for p in places %}
+            <div class="border rounded-3 p-2 bg-light-subtle map-list-item" data-lat="{{ p.latitude }}" data-lng="{{ p.longitude }}" style="cursor:pointer;">
+              <div class="fw-semibold small">{{ p.name }}</div>
+              <div class="text-muted" style="font-size:0.78rem;">{{ p.category.name }} • {{ p.neighborhood }}</div>
+              <a href="{{ url_for('places.detail', place_id=p.id) }}" class="small text-primary text-decoration-none">Abrir página →</a>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const places = {{ places_json|tojson }};
+  const map = L.map('slz-map').setView([-2.5297, -44.3028], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19
+  }).addTo(map);
+
+  const markers = [];
+  places.forEach((p) => {
+    if (p.lat === null || p.lng === null) return;
+    const marker = L.marker([p.lat, p.lng]).addTo(map);
+    marker.bindPopup(`
+      <div style="min-width:180px;">
+        <strong>${p.name}</strong><br>
+        <span style="color:#64748b;font-size:12px;">${p.category} • ${p.neighborhood}</span><br>
+        <span style="font-size:12px;">⭐ ${p.rating || 'Novo'} (${p.review_count})</span><br>
+        <a href="${p.url}" style="display:inline-block;margin-top:6px;font-weight:600;">Ver detalhes →</a>
+      </div>
+    `);
+    markers.push({ lat: p.lat, lng: p.lng, marker });
+  });
+
+  if (markers.length > 0) {
+    const group = L.featureGroup(markers.map(m => m.marker));
+    map.fitBounds(group.getBounds().pad(0.15));
+  }
+
+  document.querySelectorAll('.map-list-item').forEach((item) => {
+    item.addEventListener('click', (e) => {
+      if (e.target.tagName === 'A') return;
+      const lat = parseFloat(item.dataset.lat);
+      const lng = parseFloat(item.dataset.lng);
+      map.setView([lat, lng], 16);
+      const match = markers.find(m => Math.abs(m.lat - lat) < 0.0001 && Math.abs(m.lng - lng) < 0.0001);
+      if (match) match.marker.openPopup();
+    });
+  });
+</script>
+{% endblock %}

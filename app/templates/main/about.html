@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Sobre o Guia SLZ — Roadmap{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1 class="section-title mb-2">Sobre o Projeto Guia SLZ</h1>
+  <p class="text-muted lead mb-4">Monólito modular em Flask, PostgreSQL, SQLAlchemy e Bootstrap 5 implementando todas as cinco versões evolutivas.</p>
+
+  <div class="table-responsive card card-slz p-3">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Versão</th>
+          <th>Módulo</th>
+          <th>Principais Funcionalidades Implementadas</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge bg-primary">V1</span></td>
+          <td class="fw-semibold">Guia SLZ Básico</td>
+          <td>Catálogo público, categorias, página de detalhes, painel admin CRUD e upload de imagens com Pillow.</td>
+          <td><span class="badge bg-success">Ativo</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge bg-primary">V2</span></td>
+          <td class="fw-semibold">Guia SLZ Interativo</td>
+          <td>Autenticação Flask-Login + Bcrypt, perfil, avaliações 1–5 estrelas, favoritos, busca, filtros, ordenação e paginação.</td>
+          <td><span class="badge bg-success">Ativo</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge bg-primary">V3</span></td>
+          <td class="fw-semibold">Guia SLZ Personalizado</td>
+          <td>Roteiros com reordenação, mapa interativo Leaflet/OpenStreetMap, guia por regiões e agenda de eventos culturais.</td>
+          <td><span class="badge bg-success">Ativo</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge bg-primary">V4</span></td>
+          <td class="fw-semibold">Guia SLZ Inteligente</td>
+          <td>Recomendações personalizadas, assistente IA (OpenAI opcional + motor local), notificações, moderação e analytics admin.</td>
+          <td><span class="badge bg-success">Ativo</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge bg-primary">V5</span></td>
+          <td class="fw-semibold">Guia SLZ Marketplace</td>
+          <td>Parceiros comerciais, aprovação admin, painel do parceiro, reservas, pagamentos (Stripe teste/simulador), reembolsos e avaliações com resposta.</td>
+          <td><span class="badge bg-success">Ativo</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

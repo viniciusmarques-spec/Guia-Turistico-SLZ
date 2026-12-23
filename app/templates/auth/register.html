@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Criar Conta — Guia SLZ{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:480px;">
+  <div class="card card-slz p-4 p-md-5">
+    <div class="text-center mb-4">
+      <h1 class="h3 fw-bold">Criar conta no Guia SLZ</h1>
+      <p class="text-muted small">Avalie locais, salve favoritos, crie roteiros e reserve passeios.</p>
+    </div>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.name.label(class="form-label fw-semibold") }}
+        {{ form.name(class="form-control", placeholder="Seu nome completo") }}
+        {% for err in form.name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.email.label(class="form-label fw-semibold") }}
+        {{ form.email(class="form-control", placeholder="voce@email.com") }}
+        {% for err in form.email.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.password.label(class="form-label fw-semibold") }}
+        {{ form.password(class="form-control", placeholder="Mínimo de 6 caracteres") }}
+        {% for err in form.password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.confirm_password.label(class="form-label fw-semibold") }}
+        {{ form.confirm_password(class="form-control", placeholder="Repita sua senha") }}
+        {% for err in form.confirm_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+      </div>
+      {{ form.submit(class="btn btn-terracotta btn-lg w-100 rounded-pill") }}
+    </form>
+    <hr class="my-4">
+    <p class="text-center small mb-0">
+      Já tem conta? <a href="{{ url_for('auth.login') }}" class="fw-semibold">Fazer login</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

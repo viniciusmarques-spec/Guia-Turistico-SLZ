@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Painel do Parceiro — Guia SLZ{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h1 class="section-title mb-0">{{ partner.business_name }}</h1>
+      <p class="text-muted small mb-0">{{ partner.business_type_label }} • Status: <strong>{{ partner.status|upper }}</strong></p>
+    </div>
+    <a href="{{ url_for('partners.create_service') }}" class="btn btn-terracotta rounded-pill px-4">
+      <i class="bi bi-plus-circle me-1"></i>Novo passeio / serviço
+    </a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="metric-card"><div class="small text-muted">Serviços cadastrados</div><div class="metric-value">{{ services|length }}</div></div></div>
+    <div class="col-md-4"><div class="metric-card"><div class="small text-muted">Reservas recebidas</div><div class="metric-value">{{ reservations|length }}</div></div></div>
+    <div class="col-md-4"><div class="metric-card"><div class="small text-muted">Receita confirmada</div><div class="metric-value">R$ {{ "%.2f"|format(revenue)|replace(".", ",") }}</div></div></div>
+  </div>
+
+  <div class="card card-slz p-4 mb-4">
+    <h5 class="fw-bold mb-3">Meus serviços</h5>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Serviço</th><th>Tipo</th><th>Preço</th><th>Vagas</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for s in services %}
+            <tr>
+              <td class="fw-semibold">{{ s.title }}</td>
+              <td>{{ s.service_type }}</td>
+              <td>{{ s.price_label }}</td>
+              <td>{{ s.max_participants }}</td>
+              <td><span class="badge bg-{% if s.status == 'active' %}success{% else %}secondary{% endif %}">{{ s.status }}</span></td>
+              <td class="text-end">
+                <a href="{{ url_for('partners.edit_service', service_id=s.id) }}" class="btn btn-outline-primary btn-sm">Editar</a>
+                <form method="post" action="{{ url_for('partners.delete_service', service_id=s.id) }}" class="d-inline" onsubmit="return confirm('Excluir serviço?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-outline-danger btn-sm">Excluir</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-3">Nenhum serviço cadastrado ainda.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card card-slz p-4">
+    <h5 class="fw-bold mb-3">Reservas recebidas</h5>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Turista</th><th>Serviço</th><th>Data</th><th>Pessoas</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in reservations %}
+            <tr>
+              <td>{{ r.user.name }}</td>
+              <td>{{ r.service.title }}</td>
+              <td>{{ r.reservation_date.strftime('%d/%m/%Y') }}</td>
+              <td>{{ r.participants }}</td>
+              <td class="fw-semibold">{{ r.total_price_label }}</td>
+              <td><span class="badge bg-{{ r.status_badge }}">{{ r.status_label }}</span></td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-3">Nenhuma reserva recebida ainda.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Admin — Usuários{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="section-title h2 mb-0">Usuários cadastrados</h1>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill">← Dashboard</a>
+  </div>
+  <div class="card card-slz p-3 table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Cadastro</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td class="fw-semibold">{{ u.name }}</td>
+            <td class="small">{{ u.email }}</td>
+            <td><span class="badge bg-primary-subtle text-primary text-uppercase">{{ u.role }}</span></td>
+            <td class="small text-muted">{{ u.created_at.strftime('%d/%m/%Y') }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Eventos Culturais — Guia SLZ{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1 class="section-title mb-2">Agenda Cultural de São Luís</h1>
+  <p class="text-muted mb-4">Festas juninas, bumba meu boi, exposições, feiras e shows pela cidade.</p>
+
+  <form method="get" class="card card-slz p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Buscar evento</label>
+        <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Boi, arraial, exposição...">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Categoria</label>
+        <select name="categoria" class="form-select">
+          <option value="">Todas</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if filters.categoria == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">A partir de</label>
+        <input type="date" name="data" value="{{ filters.data }}" class="form-control">
+      </div>
+      <div class="col-md-2">
+        <div class="form-check mt-4">
+          <input class="form-check-input" type="checkbox" name="gratuito" value="1" id="freeCheck" {% if filters.gratuito %}checked{% endif %}>
+          <label class="form-check-label small" for="freeCheck">Só gratuitos</label>
+        </div>
+      </div>
+      <div class="col-md-1 d-grid">
+        <button class="btn btn-slz"><i class="bi bi-funnel"></i></button>
+      </div>
+    </div>
+  </form>
+
+  <div class="row g-4">
+    {% for ev in events %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card card-slz h-100">
+          <img src="{{ ev.image_url }}" class="card-img-top" alt="{{ ev.title }}">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="badge bg-primary-subtle text-primary rounded-pill">{{ ev.start_date.strftime('%d/%m/%Y %H:%M') }}</span>
+              <span class="badge {% if ev.is_free %}bg-success-subtle text-success{% else %}bg-warning-subtle text-dark{% endif %} rounded-pill">{{ ev.price_label }}</span>
+            </div>
+            <h5 class="fw-bold">{{ ev.title }}</h5>
+            <p class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{{ ev.location }}</p>
+            <p class="small text-secondary flex-grow-1">{{ ev.description[:120] }}...</p>
+            <a href="{{ url_for('events.detail', event_id=ev.id) }}" class="btn btn-outline-primary btn-sm rounded-pill align-self-start">Ver detalhes →</a>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12 text-center py-5 text-muted">Nenhum evento encontrado para estes filtros.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

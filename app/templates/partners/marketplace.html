@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Passeios e Experiências em São Luís — Guia SLZ{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="small text-muted mb-1">São Luís › Coisas para fazer › Passeios e reservas</div>
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-3">
+    <h1 class="h2 fw-bold mb-0">Passeios e experiências em São Luís</h1>
+    <a href="{{ url_for('partners.apply') }}" class="btn btn-outline-dark btn-sm rounded-pill px-3">Ofereça seus passeios</a>
+  </div>
+
+  <div class="chips-bar mb-3">
+    <a href="{{ url_for('partners.marketplace') }}" class="chip-pill {% if not filters.tipo %}active{% endif %}">Todos</a>
+    {% for t in service_types %}
+      <a href="{{ url_for('partners.marketplace', tipo=t, q=filters.q) }}" class="chip-pill {% if filters.tipo == t %}active{% endif %}">{{ t }}</a>
+    {% endfor %}
+  </div>
+
+  <form method="get" class="surface-flat p-3 mb-4">
+    <div class="row g-2">
+      <div class="col-md-10">
+        <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Buscar city tour, passeio de barco em Raposa, gastronomia...">
+      </div>
+      <input type="hidden" name="tipo" value="{{ filters.tipo }}">
+      <div class="col-md-2 d-grid">
+        <button class="btn btn-ink btn-sm">Pesquisar</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="row g-4">
+    {% for s in services %}
+      <div class="col-12 col-sm-6 col-lg-4">
+        <article class="gyg-card">
+          <div class="gyg-card-media">
+            <a href="{{ url_for('partners.service_detail', service_id=s.id) }}">
+              <img src="{{ s.image_url }}" alt="{{ s.title }}">
+            </a>
+            <span class="gyg-badge">{{ s.service_type }}</span>
+          </div>
+          <div class="gyg-card-body">
+            <a href="{{ url_for('partners.service_detail', service_id=s.id) }}" class="gyg-card-title">{{ s.title }}</a>
+            <div class="gyg-meta">Português · {{ s.duration }} · {{ s.partner.business_name }}</div>
+            <div class="gyg-card-footer tabular-nums">
+              <span class="rating-inline"><i class="bi bi-star-fill"></i>{{ s.average_rating or 'Novo' }}</span>
+              <span class="price-inline">A partir de {{ s.price_label }}</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    {% else %}
+      <div class="col-12 surface-flat text-center py-5 text-muted">Nenhum passeio disponível no momento.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

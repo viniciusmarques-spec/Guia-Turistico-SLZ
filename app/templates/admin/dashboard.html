@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Painel Administrativo — Guia SLZ{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h1 class="section-title mb-0"><i class="bi bi-speedometer2 me-2 text-primary"></i>Painel Administrativo</h1>
+      <p class="text-muted small mb-0">Gestão completa de catálogo, eventos, moderação, parceiros e métricas.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('admin.places') }}" class="btn btn-outline-primary btn-sm rounded-pill">Locais</a>
+      <a href="{{ url_for('admin.categories') }}" class="btn btn-outline-primary btn-sm rounded-pill">Categorias</a>
+      <a href="{{ url_for('admin.events') }}" class="btn btn-outline-primary btn-sm rounded-pill">Eventos</a>
+      <a href="{{ url_for('admin.moderation') }}" class="btn btn-outline-warning btn-sm rounded-pill">Moderação ({{ metrics.open_reports }})</a>
+      <a href="{{ url_for('admin.partners') }}" class="btn btn-outline-info btn-sm rounded-pill">Parceiros ({{ metrics.pending_partners }})</a>
+      <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary btn-sm rounded-pill">Usuários</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="metric-card"><div class="small text-muted">Usuários</div><div class="metric-value">{{ metrics.users }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="metric-card"><div class="small text-muted">Pontos Turísticos</div><div class="metric-value">{{ metrics.places }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="metric-card"><div class="small text-muted">Roteiros Criados</div><div class="metric-value">{{ metrics.itineraries }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="metric-card"><div class="small text-muted">Receita Marketplace</div><div class="metric-value">R$ {{ "%.2f"|format(metrics.revenue)|replace(".", ",") }}</div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card card-slz p-4 h-100">
+        <h5 class="fw-bold mb-3">Locais mais visualizados</h5>
+        <canvas id="viewsChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card card-slz p-4 h-100">
+        <h5 class="fw-bold mb-3">Categorias mais populares</h5>
+        <canvas id="categoriesChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="card card-slz p-4">
+        <h5 class="fw-bold mb-3">Mais bem avaliados</h5>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead><tr><th>Local</th><th>Média</th><th>Avaliações</th></tr></thead>
+            <tbody>
+              {% for name, avg_r, total in top_rated %}
+                <tr>
+                  <td class="fw-semibold">{{ name }}</td>
+                  <td><span class="rating-badge"><i class="bi bi-star-fill me-1"></i>{{ "%.1f"|format(avg_r) }}</span></td>
+                  <td>{{ total }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="3" class="text-muted text-center">Sem avaliações suficientes ainda.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const viewLabels = {{ top_viewed|map(attribute=0)|list|tojson }};
+  const viewData = {{ top_viewed|map(attribute=1)|list|tojson }};
+  new Chart(document.getElementById('viewsChart'), {
+    type: 'bar',
+    data: {
+      labels: viewLabels,
+      datasets: [{ label: 'Visualizações', data: viewData, backgroundColor: '#143d6b', borderRadius: 6 }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+
+  const catLabels = {{ popular_categories|map(attribute=0)|list|tojson }};
+  const catData = {{ popular_categories|map(attribute=1)|list|tojson }};
+  new Chart(document.getElementById('categoriesChart'), {
+    type: 'doughnut',
+    data: {
+      labels: catLabels,
+      datasets: [{
+        data: catData,
+        backgroundColor: ['#143d6b', '#c85a32', '#e8a838', '#1c7c9c', '#5b8c5a', '#7c4d8b', '#94a3b8']
+      }]
+    }
+  });
+</script>
+{% endblock %}

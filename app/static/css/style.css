@@ -1,0 +1,609 @@
+/* ==========================================================================
+   Guia SLZ — Design System (Clean Marketplace & Editorial Discovery)
+   Palette:
+     - Branco Galeria:  #FFFFFF
+     - Pedra Calcária:  #F4F4F2
+     - Grafite Centro:  #1A202C
+     - Ardósia Marinha: #5A6475
+     - Coral Guaraná:   #E6482E
+     - Azul Atlântico:  #0B5FFF
+   ========================================================================== */
+
+:root {
+  --slz-white: #ffffff;
+  --slz-stone: #f4f4f2;
+  --slz-ink: #1a202c;
+  --slz-muted: #5a6475;
+  --slz-coral: #e6482e;
+  --slz-coral-hover: #cc3a22;
+  --slz-blue: #0b5fff;
+  --slz-border: #e2e4e8;
+  --slz-green: #0f7b55;
+}
+
+body {
+  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+  background-color: var(--slz-stone);
+  color: var(--slz-ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6, .font-display {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.025em;
+  color: var(--slz-ink);
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Header & Search Pill (GetYourGuide / Civitatis feel) */
+.header-slz {
+  background-color: var(--slz-white);
+  border-bottom: 1px solid var(--slz-border);
+}
+
+.brand-slz {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 800;
+  font-size: 1.3rem;
+  color: var(--slz-coral);
+  text-decoration: none;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.brand-slz span {
+  color: var(--slz-ink);
+}
+
+.search-pill {
+  background-color: var(--slz-white);
+  border: 1px solid #d0d5dd;
+  border-radius: 999px;
+  padding: 4px 4px 4px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+  transition: border-color 0.15s ease;
+}
+
+.search-pill:focus-within {
+  border-color: var(--slz-ink);
+}
+
+.search-pill input {
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 0.92rem;
+  color: var(--slz-ink);
+  width: 100%;
+  min-width: 0;
+}
+
+.search-pill select {
+  border: 0;
+  border-left: 1px solid var(--slz-border);
+  background: transparent;
+  outline: none;
+  font-size: 0.86rem;
+  color: var(--slz-muted);
+  padding-left: 10px;
+  max-width: 165px;
+}
+
+.btn-search-coral {
+  background-color: var(--slz-coral);
+  color: var(--slz-white);
+  border: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
+}
+
+.btn-search-coral:hover {
+  background-color: var(--slz-coral-hover);
+  color: var(--slz-white);
+}
+
+.subnav-slz {
+  background-color: var(--slz-white);
+  border-bottom: 1px solid var(--slz-border);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.subnav-link {
+  color: var(--slz-muted);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 0.65rem 0.2rem;
+  border-bottom: 2px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.subnav-link:hover,
+.subnav-link.active {
+  color: var(--slz-ink);
+  border-bottom-color: var(--slz-coral);
+}
+
+/* Filter Chips Bar */
+.chips-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.chip-pill {
+  background-color: var(--slz-white);
+  border: 1px solid #d5d8de;
+  color: var(--slz-ink);
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.chip-pill:hover {
+  border-color: var(--slz-ink);
+  color: var(--slz-ink);
+}
+
+.chip-pill.active {
+  background-color: var(--slz-ink);
+  border-color: var(--slz-ink);
+  color: var(--slz-white);
+}
+
+.btn-map-coral {
+  background-color: var(--slz-coral);
+  color: var(--slz-white);
+  border: 1px solid var(--slz-coral);
+  border-radius: 999px;
+  padding: 0.45rem 1.05rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-map-coral:hover {
+  background-color: var(--slz-coral-hover);
+  border-color: var(--slz-coral-hover);
+  color: var(--slz-white);
+}
+
+/* Buttons */
+.btn-coral {
+  background-color: var(--slz-coral);
+  border-color: var(--slz-coral);
+  color: var(--slz-white);
+  font-weight: 600;
+}
+
+.btn-coral:hover {
+  background-color: var(--slz-coral-hover);
+  border-color: var(--slz-coral-hover);
+  color: var(--slz-white);
+}
+
+.btn-ink {
+  background-color: var(--slz-ink);
+  border-color: var(--slz-ink);
+  color: var(--slz-white);
+  font-weight: 600;
+}
+
+.btn-ink:hover {
+  background-color: #2d3748;
+  border-color: #2d3748;
+  color: var(--slz-white);
+}
+
+/* Flat Marketplace Grid Cards (GetYourGuide-inspired, clean & airy) */
+.gyg-card {
+  background-color: var(--slz-white);
+  border: 1px solid var(--slz-border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.gyg-card:hover {
+  border-color: #aeb6c2;
+  transform: translateY(-2px);
+}
+
+.gyg-card-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: #e9ecef;
+}
+
+.gyg-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gyg-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background-color: var(--slz-ink);
+  color: var(--slz-white);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.gyg-fav-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(26, 32, 44, 0.12);
+  color: var(--slz-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.gyg-fav-btn:hover {
+  color: var(--slz-coral);
+  border-color: var(--slz-coral);
+}
+
+.gyg-fav-btn.is-fav {
+  color: var(--slz-coral);
+}
+
+.gyg-card-body {
+  padding: 16px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.gyg-card-title {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.38;
+  color: var(--slz-ink);
+  text-decoration: none;
+  margin-bottom: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gyg-card-title:hover {
+  color: var(--slz-blue);
+}
+
+.gyg-meta {
+  font-size: 0.84rem;
+  color: var(--slz-muted);
+  margin-bottom: 14px;
+}
+
+.gyg-card-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #f0f1f4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+
+.rating-inline {
+  font-weight: 600;
+  color: var(--slz-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rating-inline i {
+  color: var(--slz-coral);
+}
+
+.price-inline {
+  font-weight: 700;
+  color: var(--slz-ink);
+  font-size: 0.95rem;
+}
+
+/* Flat Surfaces (for detail, forms, tables) */
+.surface-flat {
+  background-color: var(--slz-white);
+  border: 1px solid var(--slz-border);
+  border-radius: 14px;
+}
+
+/* Editorial Event List Rows (varied rhythm, non-card) */
+.event-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  background-color: var(--slz-white);
+  border: 1px solid var(--slz-border);
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--slz-ink);
+  transition: border-color 0.15s ease;
+}
+
+.event-row:hover {
+  border-color: var(--slz-ink);
+  color: var(--slz-ink);
+}
+
+.event-date-box {
+  min-width: 58px;
+  text-align: center;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background-color: var(--slz-stone);
+  border: 1px solid var(--slz-border);
+}
+
+/* Civitatis-inspired Detail Gallery & Anchor Nav */
+.bento-gallery {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: 195px 195px;
+  gap: 10px;
+}
+
+.bento-main {
+  grid-row: 1 / 3;
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--slz-border);
+}
+
+.bento-side {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--slz-border);
+  background-color: var(--slz-white);
+}
+
+.bento-main img,
+.bento-side img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 767.98px) {
+  .bento-gallery {
+    grid-template-columns: 1fr;
+    grid-template-rows: 220px auto;
+  }
+  .bento-main {
+    grid-row: auto;
+  }
+}
+
+.anchor-nav {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--slz-border);
+  overflow-x: auto;
+}
+
+.anchor-nav a {
+  padding: 10px 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--slz-muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+
+.anchor-nav a:hover,
+.anchor-nav a.active {
+  color: var(--slz-coral);
+  border-bottom-color: var(--slz-coral);
+}
+
+.booking-rail {
+  background-color: var(--slz-white);
+  border: 1px solid var(--slz-border);
+  border-radius: 16px;
+  padding: 22px;
+}
+
+/* Maps */
+#slz-map {
+  width: 100%;
+  height: 540px;
+  border-radius: 14px;
+  border: 1px solid var(--slz-border);
+  z-index: 1;
+}
+
+#mini-map, #itinerary-map {
+  width: 100%;
+  height: 280px;
+  border-radius: 12px;
+  border: 1px solid var(--slz-border);
+  z-index: 1;
+}
+
+/* Assistant */
+.chat-window {
+  height: 430px;
+  overflow-y: auto;
+  background-color: var(--slz-stone);
+  border: 1px solid var(--slz-border);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.chat-bubble {
+  max-width: 82%;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  margin-bottom: 0.75rem;
+  white-space: pre-wrap;
+  line-height: 1.5;
+  font-size: 0.94rem;
+}
+
+.chat-user {
+  background-color: var(--slz-ink);
+  color: var(--slz-white);
+  margin-left: auto;
+}
+
+.chat-bot {
+  background-color: var(--slz-white);
+  color: var(--slz-ink);
+  border: 1px solid var(--slz-border);
+}
+
+/* Admin Metrics */
+.metric-card {
+  border: 1px solid var(--slz-border);
+  border-radius: 12px;
+  background-color: var(--slz-white);
+  padding: 1.15rem;
+}
+
+.metric-value {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--slz-ink);
+  line-height: 1.15;
+}
+
+/* Footer */
+.footer-slz {
+  background-color: var(--slz-white);
+  border-top: 1px solid var(--slz-border);
+  color: var(--slz-muted);
+  margin-top: 4rem;
+}
+
+.footer-slz a {
+  color: var(--slz-muted);
+  text-decoration: none;
+}
+
+.footer-slz a:hover {
+  color: var(--slz-ink);
+}
+
+/* Compatibility aliases for secondary admin/auth/account views (flat, zero shadow) */
+.card-slz {
+  background-color: var(--slz-white);
+  border: 1px solid var(--slz-border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.card-slz .card-img-top {
+  height: 200px;
+  object-fit: cover;
+}
+
+.btn-slz {
+  background-color: var(--slz-ink);
+  border-color: var(--slz-ink);
+  color: var(--slz-white);
+  font-weight: 600;
+}
+
+.btn-slz:hover {
+  background-color: #2d3748;
+  border-color: #2d3748;
+  color: var(--slz-white);
+}
+
+.btn-terracotta {
+  background-color: var(--slz-coral);
+  border-color: var(--slz-coral);
+  color: var(--slz-white);
+  font-weight: 600;
+}
+
+.btn-terracotta:hover {
+  background-color: var(--slz-coral-hover);
+  border-color: var(--slz-coral-hover);
+  color: var(--slz-white);
+}
+
+.section-title {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 800;
+  color: var(--slz-ink);
+}
+
+.badge-slz {
+  background-color: var(--slz-stone);
+  border: 1px solid var(--slz-border);
+  color: var(--slz-ink);
+  font-weight: 600;
+}
+
+.rating-badge {
+  font-weight: 700;
+  color: var(--slz-ink);
+  font-size: 0.85rem;
+}

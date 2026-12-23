@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Admin — Parceiros{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="section-title h2 mb-0">Aprovação de Parceiros</h1>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill">← Dashboard</a>
+  </div>
+  <div class="card card-slz p-3 table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Empresa</th><th>Tipo</th><th>Responsável</th><th>Documento</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for p in partners %}
+          <tr>
+            <td class="fw-semibold">{{ p.business_name }}</td>
+            <td class="small">{{ p.business_type_label }}</td>
+            <td class="small">{{ p.user.name }}</td>
+            <td class="small">{{ p.document_number }}</td>
+            <td><span class="badge bg-{% if p.status == 'approved' %}success{% elif p.status == 'rejected' %}danger{% else %}warning text-dark{% endif %}">{{ p.status }}</span></td>
+            <td class="text-end">
+              <form method="post" action="{{ url_for('admin.set_partner_status', partner_id=p.id, status='approved') }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline-success btn-sm">Aprovar</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.set_partner_status', partner_id=p.id, status='rejected') }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline-danger btn-sm">Rejeitar</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-3">Nenhum parceiro cadastrado ainda.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

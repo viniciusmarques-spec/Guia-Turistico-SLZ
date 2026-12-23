@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{% if itinerary %}Editar Roteiro{% else %}Novo Roteiro{% endif %} — Guia SLZ{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:640px;">
+  <div class="card card-slz p-4">
+    <h1 class="h3 fw-bold mb-3">{% if itinerary %}Editar roteiro{% else %}Criar novo roteiro{% endif %}</h1>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.title.label(class="form-label fw-semibold") }}
+        {{ form.title(class="form-control", placeholder="Ex: Um dia pelo Centro Histórico") }}
+      </div>
+      <div class="mb-3">
+        {{ form.description.label(class="form-label fw-semibold") }}
+        {{ form.description(class="form-control", rows="3", placeholder="Dicas, horários ou ritmo desejado...") }}
+      </div>
+      <div class="mb-3">
+        {{ form.start_date.label(class="form-label fw-semibold") }}
+        {{ form.start_date(class="form-control") }}
+      </div>
+      <div class="form-check mb-4">
+        {{ form.is_public(class="form-check-input") }}
+        {{ form.is_public.label(class="form-check-label") }}
+      </div>
+      <div class="d-flex gap-2">
+        {{ form.submit(class="btn btn-slz rounded-pill px-4") }}
+        <a href="{{ url_for('itineraries.list_itineraries') }}" class="btn btn-outline-secondary rounded-pill">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

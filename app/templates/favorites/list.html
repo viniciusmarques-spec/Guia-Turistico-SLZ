@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Meus Favoritos — Guia SLZ{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1 class="section-title mb-4"><i class="bi bi-heart-fill text-danger me-2"></i>Meus Locais Favoritos</h1>
+  {% if favorites %}
+    <div class="row g-4">
+      {% for fav in favorites %}
+        {% set place = fav.place %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card card-slz h-100">
+            <img src="{{ place.image_url }}" class="card-img-top" alt="{{ place.name }}">
+            <div class="card-body d-flex flex-column">
+              <span class="badge badge-slz rounded-pill align-self-start mb-2">{{ place.category.name }}</span>
+              <h5 class="fw-bold">{{ place.name }}</h5>
+              <p class="small text-muted flex-grow-1">{{ place.neighborhood }} • {{ place.opening_hours }}</p>
+              <div class="d-flex justify-content-between align-items-center">
+                <a href="{{ url_for('places.detail', place_id=place.id) }}" class="btn btn-slz btn-sm rounded-pill">Ver local</a>
+                <form method="post" action="{{ url_for('favorites.toggle', place_id=place.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-heart display-4"></i>
+      <p class="mt-2">Você ainda não salvou nenhum local favorito.</p>
+      <a href="{{ url_for('places.list_places') }}" class="btn btn-slz rounded-pill">Explorar pontos turísticos</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}{{ service.title }} — Guia SLZ{% endblock %}
+{% block content %}
+<div class="bg-white border-bottom">
+  <div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-2">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}" class="text-decoration-none">São Luís</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('partners.marketplace') }}" class="text-decoration-none">Passeios</a></li>
+        <li class="breadcrumb-item active">{{ service.title }}</li>
+      </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-2">
+      <h1 class="h2 fw-bold mb-0">{{ service.title }}</h1>
+      <div class="text-end tabular-nums">
+        <span class="small text-muted">A partir de</span>
+        <span class="h4 fw-bold ms-1 mb-0">{{ service.price_label }}</span>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-3 small mb-3 tabular-nums">
+      <span class="rating-inline"><i class="bi bi-star-fill"></i>{{ service.average_rating or 'Novo' }} ({{ reviews|length }} opiniões)</span>
+      <span class="text-muted">{{ service.partner.business_name }} · {{ service.partner.business_type_label }}</span>
+      <span class="text-muted"><i class="bi bi-clock me-1"></i>{{ service.duration }}</span>
+    </div>
+
+    <div class="bento-gallery mb-3">
+      <div class="bento-main">
+        <img src="{{ service.image_url }}" alt="{{ service.title }}">
+      </div>
+      <div class="bento-side p-3 d-flex flex-column justify-content-between">
+        <div class="small text-muted">Disponibilidade</div>
+        <div class="fw-bold">{{ service.available_days }}</div>
+        <div class="small text-muted">Até {{ service.max_participants }} participantes por saída</div>
+      </div>
+      <div class="bento-side p-3 d-flex flex-column justify-content-between">
+        <div class="small text-muted">Ponto de encontro</div>
+        <div class="fw-semibold small">{{ service.meeting_point or 'A combinar após reserva' }}</div>
+        <div class="small text-success fw-semibold"><i class="bi bi-check-circle me-1"></i>Cancelamento gratuito</div>
+      </div>
+    </div>
+
+    <div class="anchor-nav">
+      <a href="#descricao" class="active">Descrição</a>
+      <a href="#detalhes">Detalhes</a>
+      <a href="#opinioes">Opiniões ({{ reviews|length }})</a>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-8 d-grid gap-4">
+      <section id="descricao" class="surface-flat p-4">
+        <h2 class="h5 fw-bold mb-3">Sobre a experiência</h2>
+        <p class="lh-lg mb-0">{{ service.description }}</p>
+      </section>
+
+      <section id="detalhes" class="surface-flat p-4">
+        <h2 class="h5 fw-bold mb-3">Detalhes do passeio</h2>
+        <div class="row g-3 small">
+          <div class="col-sm-6"><strong>Operador:</strong><br><span class="text-muted">{{ service.partner.business_name }}</span></div>
+          <div class="col-sm-6"><strong>Duração:</strong><br><span class="text-muted">{{ service.duration }}</span></div>
+          <div class="col-sm-6"><strong>Dias e horários:</strong><br><span class="text-muted">{{ service.available_days }}</span></div>
+          <div class="col-sm-6"><strong>Ponto de encontro:</strong><br><span class="text-muted">{{ service.meeting_point or 'Centro Histórico' }}</span></div>
+        </div>
+      </section>
+
+      <section id="opinioes" class="surface-flat p-4">
+        <h2 class="h5 fw-bold mb-3">Opiniões ({{ reviews|length }})</h2>
+        {% if current_user.is_authenticated %}
+          <form method="post" action="{{ url_for('reviews.create_service_review', service_id=service.id) }}" class="p-3 rounded-3 border bg-light mb-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-2 mb-2">
+              <div class="col-sm-3">
+                <select name="rating" class="form-select form-select-sm">
+                  <option value="5">5 estrelas</option>
+                  <option value="4">4 estrelas</option>
+                  <option value="3">3 estrelas</option>
+                  <option value="2">2 estrelas</option>
+                  <option value="1">1 estrela</option>
+                </select>
+              </div>
+              <div class="col-sm-9">
+                <input type="text" name="comment" class="form-control form-control-sm" placeholder="Conte como foi o passeio..." required>
+              </div>
+            </div>
+            <button class="btn btn-coral btn-sm rounded-pill px-3">Publicar opinião</button>
+          </form>
+        {% endif %}
+
+        {% for r in reviews %}
+          <div class="border-bottom pb-3 mb-3">
+            <div class="d-flex justify-content-between">
+              <strong class="small">{{ r.user.name }}</strong>
+              <span class="small" style="color:var(--slz-coral);">{% for _ in range(r.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}</span>
+            </div>
+            <p class="small mb-2 mt-1">{{ r.comment }}</p>
+            {% if r.partner_reply %}
+              <div class="bg-light border rounded-3 p-2 small ms-3">
+                <strong>Resposta de {{ service.partner.business_name }}:</strong> {{ r.partner_reply }}
+              </div>
+            {% elif current_user.is_authenticated and (current_user.is_admin or (current_user.partner_profile and current_user.partner_profile.id == service.partner_id)) %}
+              <form method="post" action="{{ url_for('reviews.reply_service_review', review_id=r.id) }}" class="d-flex gap-2 ms-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="reply" class="form-control form-control-sm" placeholder="Responder ao cliente...">
+                <button class="btn btn-outline-dark btn-sm rounded-pill">Responder</button>
+              </form>
+            {% endif %}
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">Ainda não há opiniões para este passeio.</p>
+        {% endfor %}
+      </section>
+    </div>
+
+    <!-- Coluna lateral de reserva (Civitatis feel) -->
+    <div class="col-lg-4">
+      <div class="booking-rail sticky-top" style="top:125px;">
+        <div class="d-flex justify-content-between align-items-baseline mb-3 tabular-nums">
+          <span class="small text-muted">Valor por pessoa</span>
+          <span class="h4 fw-bold mb-0">{{ service.price_label }}</span>
+        </div>
+        {% if current_user.is_authenticated %}
+          <form method="post" action="{{ url_for('reservations.create_reservation', service_id=service.id) }}">
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+              {{ form.reservation_date.label(class="form-label small fw-semibold") }}
+              {{ form.reservation_date(class="form-control") }}
+            </div>
+            <div class="mb-3">
+              {{ form.participants.label(class="form-label small fw-semibold") }}
+              {{ form.participants(class="form-control", id="participants-input", min=1, max=service.max_participants) }}
+            </div>
+            <div class="mb-3">
+              {{ form.notes.label(class="form-label small fw-semibold") }}
+              {{ form.notes(class="form-control", placeholder="Hotel para embarque ou observação") }}
+            </div>
+            <div class="d-flex justify-content-between align-items-center bg-light border rounded-3 p-3 mb-3 tabular-nums">
+              <span class="small fw-semibold">Total</span>
+              <strong class="fs-5" id="reservation-total-display" data-unit-price="{{ service.price }}">{{ service.price_label }}</strong>
+            </div>
+            {{ form.submit(class="btn btn-coral btn-lg w-100 rounded-pill") }}
+            <div class="text-center small text-success mt-2"><i class="bi bi-check-circle me-1"></i>Cancelamento gratuito</div>
+          </form>
+        {% else %}
+          <p class="small text-muted">Entre na sua conta para escolher a data e reservar.</p>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-coral w-100 rounded-pill">Entrar para reservar</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

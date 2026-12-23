@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Minhas Reservas — Guia SLZ{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="section-title mb-0">Minhas Reservas</h1>
+    <a href="{{ url_for('partners.marketplace') }}" class="btn btn-terracotta btn-sm rounded-pill px-3">Explorar passeios</a>
+  </div>
+  {% if reservations %}
+    <div class="d-grid gap-3">
+      {% for r in reservations %}
+        <div class="card card-slz p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <span class="badge bg-{{ r.status_badge }} rounded-pill mb-2">{{ r.status_label }}</span>
+              <h5 class="fw-bold mb-1">{{ r.service.title }}</h5>
+              <div class="small text-muted">
+                Data: <strong>{{ r.reservation_date.strftime('%d/%m/%Y') }}</strong> •
+                {{ r.participants }} participante(s) •
+                Total: <strong class="text-primary">{{ r.total_price_label }}</strong>
+              </div>
+              {% if r.payment %}
+                <div class="small text-secondary mt-1">
+                  Transação: <code>{{ r.payment.transaction_id }}</code> ({{ r.payment.payment_method|upper }} — {{ r.payment.status }})
+                </div>
+              {% endif %}
+            </div>
+            <div class="d-flex gap-2">
+              {% if r.status == 'pending' %}
+                <a href="{{ url_for('reservations.checkout', reservation_id=r.id) }}" class="btn btn-slz btn-sm rounded-pill px-3">Pagar agora</a>
+              {% endif %}
+              {% if r.status in ['pending', 'confirmed'] %}
+                <form method="post" action="{{ url_for('reservations.cancel', reservation_id=r.id) }}" onsubmit="return confirm('Deseja cancelar esta reserva?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-outline-danger btn-sm rounded-pill">Cancelar</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-ticket-perforated display-4"></i>
+      <p class="mt-2">Você ainda não realizou nenhuma reserva.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
